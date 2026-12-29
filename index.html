@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>阿尔罕布拉宫语音导览</title>
+<meta name="claude:search" content="阿尔罕布拉宫（Alhambra，格拉纳达）的中文语音导览。在地图上点一个地方，就播放那里的历史讲解，并告诉你眼前该看什么。按参观顺序排好 21 站，带照片、逐句文稿和来源。红墙色的地图配白色页面，像手机上的博物馆讲解器。">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0e0a);--ink:light-dark(#21130e,#fbeee6);--sub:light-dark(#6b5148,#cbb0a4);--line:light-dark(#ead9d0,#4a2c22);--wall:light-dark(#a63c22,#7c2a17);--soft:light-dark(#fbefe8,#2b1711);--tile:light-dark(#0b5c8a,#58b7e6);--ontile:light-dark(#fff,#06202e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+header{background:var(--wall);color:#fff;padding:14px 16px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+h1{font-size:25px;line-height:1.2;font-weight:800}
+header p{font-size:15px}
+#map{background:var(--wall);position:relative}
+#map svg{display:block;width:100%;height:min(48vh,440px)}
+.views{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto}
+.views button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;color:#fff;border:1.5px solid #ffffff80;font-size:15px}
+.views button[aria-pressed=true]{background:#fff;color:#7c2a17;font-weight:700}
+.ground{fill:#c4603f}.garden{fill:#4f8a54}.water{fill:#6fd3dd}.ruin{fill:#b3522f}.bld{fill:#e6b79c}.pal{fill:#fff3e6;stroke:#7c2a17;stroke-width:.5}.wall{fill:none;stroke:#fbdcc6;stroke-width:1.6}.way{fill:none;stroke:#dc9474;stroke-width:1.1}.step{fill:none;stroke:#dc9474;stroke-width:2;stroke-dasharray:1.2 1.2}
+.route{fill:none;stroke:#fff;stroke-linecap:round;opacity:.85}
+.pin{cursor:pointer}.pin circle{fill:#fff;stroke:#5a1a0b}.pin text{font-weight:800;text-anchor:middle;fill:#5a1a0b}
+.pin.done circle{fill:#f3cdb8}.pin.on circle{fill:#0b5c8a;stroke:#fff}.pin.on text{fill:#fff}
+.lab{fill:#fff;font-weight:700;paint-order:stroke;stroke:#7c2a17;stroke-linejoin:round;text-anchor:middle}
+main{max-width:760px;margin:auto}
+.stop{padding:0 16px 22px}
+.pics{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;background:var(--soft)}
+.pics figure{flex:none;width:100%;margin:0;scroll-snap-align:start;position:relative}
+.pics.two figure{width:93%}
+.pics img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}
+figcaption{position:absolute;left:0;bottom:0;background:#000000b8;color:#fff;font-size:14px;padding:2px 10px}
+h2{font-size:29px;line-height:1.2;margin-top:16px;font-weight:800}
+.es{color:var(--sub);font-size:15px}
+.one{font-size:18px;margin-top:6px}
+.play{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.play button{min-height:64px;border-radius:14px;background:var(--tile);color:var(--ontile);font-weight:700;font-size:18px;line-height:1.3;padding:8px}
+.play button+button{background:none;color:var(--tile);border:2px solid var(--tile)}
+.play small{display:block;font-weight:400;font-size:14px}
+.look{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.look li{padding:10px 0;border-bottom:1px solid var(--line)}.look b{display:block}
+h3{font-size:19px;margin:22px 0 6px}
+.where{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:16px}
+.txt span{display:block;padding:5px 8px;margin:0 -8px;border-radius:8px;cursor:pointer}
+.txt .now{background:var(--tile);color:var(--ontile)}
+.leg{border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:16px}
+details{border-top:1px solid var(--line);padding:4px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details a{color:var(--tile);overflow-wrap:anywhere}details li{margin-bottom:8px;font-size:15px;line-height:1.55}
+.next{width:100%;min-height:56px;border-radius:14px;background:var(--wall);color:#fff;font-weight:700;margin-top:18px}
+.list{padding:8px 16px 20px}.list h3{margin-top:18px}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;min-height:54px;border-bottom:1px solid var(--line)}
+.row i{font-style:normal;font-weight:800;width:32px;height:32px;border-radius:50%;background:var(--wall);color:#fff;display:grid;place-items:center;font-size:15px}
+.row.done i{background:var(--line);color:var(--sub)}.row.on{color:var(--tile);font-weight:700}.row small{color:var(--sub);font-size:14px}
+.tips{background:var(--soft);padding:16px}.tips li{margin-bottom:8px}.tips ul{padding-left:20px;margin:6px 0 0}
+
+#bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0003;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+#bar>div{max-width:760px;margin:auto}
+#ttl{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{width:100%;height:28px;margin:0;accent-color:var(--tile)}
+.ctl{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+.ctl button{min-height:48px;font-weight:700;font-size:15px}
+#pp{background:var(--tile);color:var(--ontile);border-radius:24px;font-size:17px}
+#msg{font-size:14px;color:var(--sub)}
+@media(min-width:900px){body{padding-bottom:130px}.app{display:grid;grid-template-columns:minmax(0,1fr) 460px}#map{position:sticky;top:0;height:calc(100vh - 120px);display:flex;flex-direction:column}#map svg{height:auto;flex:1}.views{justify-content:center}.stop,.list{padding-inline:24px}.pics{margin:0 -24px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#dl{background:var(--tile);color:var(--ontile);padding:12px 16px;display:grid;gap:8px}
+#dl b{font-size:18px}#dl p{font-size:15px;line-height:1.5}
+#save{min-height:54px;border-radius:12px;background:#fff;color:#0b3d5c;font-weight:800;font-size:18px;border:0;padding:0 14px;width:100%}
+#dl i{display:block;height:8px;border-radius:4px;background:#ffffff40;overflow:hidden}#dl i u{display:block;height:100%;width:0;background:#fff}
+#dl.ok{padding:8px 16px}#dl.ok #save,#dl.ok i{display:none}
+.lead{stroke:#5a1a0b;fill:none}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="阿宫导览"><meta name="theme-color" content="#a63c22"></head><body>
+<header><h1>阿尔罕布拉宫语音导览</h1><p id="sub">点地图上的数字，马上开始讲</p></header>
+<section id="dl" role="status"><b id="dt">正在检查手机里存了多少</b><p id="dp"></p><i><u id="du"></u></i><button id="save">全部下载到手机</button></section>
+<div class="app">
+<section id="map" aria-label="地图"><svg id="svg" role="group" aria-label="阿尔罕布拉宫地图"></svg><div class="views" id="views"></div></section>
+<main><section class="stop" id="stop"></section><section class="tips" id="tips"></section><section class="list" id="list"></section><div id="src"></div></main>
+</div>
+<div id="bar"><div><div id="ttl"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"><div class="ctl"><button id="b15">退 15 秒</button><button id="prev">上一站</button><button id="pp">播放</button><button id="nxt">下一站</button><button id="spd">1 倍</button></div><div id="msg" role="status"></div></div></div>
+<audio id="au" preload="auto"></audio>
+<script src="map.js"></script><script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=DATA.stops,au=$('au'),blobs={},mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let st={};try{st=JSON.parse(localStorage.getItem('alh1')||'{}')}catch{}
+st.done=st.done||{};let cur=Math.max(0,S.findIndex(s=>s.id===st.cur)),kind='main',loaded='',rate=st.rate||1,view='';
+const keep=()=>{st.cur=S[cur].id;st.rate=rate;try{localStorage.setItem('alh1',JSON.stringify(st))}catch{}};
+const V={all:[62,18,712,480,'全景'],nas:[296,112,142,112,'纳萨里宫'],gar:[596,14,176,290,'塔楼和花园'],alc:[84,122,300,190,'城堡和入口']};
+const group=id=>({justicia:'alc',vino:'alc',carlosv:'alc',alcazaba:'alc',vela:'alc',torres:'gar',generalife:'gar',acequia:'gar',escalera:'gar',intro:'all',fin:'all'}[id]||'nas');
+function draw(v){view=v;const [x,y,w,h]=V[v],b=$('svg').getBoundingClientRect(),r=Math.max(w/b.width,h/b.height)||1,W=b.width*r,H=b.height*r;
+ const near=S.map((s,i)=>({s,i,p:MAP.pins[s.id]})).filter(o=>o.p);
+ const R=v=='nas'||v=='alc'||v=='gar'?15*r:0;
+ let g=`<path class="ground" d="${MAP.ground}Z"/>`+['garden','ruin','way','step','water','bld','pal','wall'].map(k=>`<path class="${k}" d="${MAP[k]}"/>`).join('');
+ const L=near.map(o=>o.p.join(' ')).join('L');g+=`<path class="route" d="M${L}" stroke-width="${1.6*r}" stroke-dasharray="${2*r} ${5*r}"/>`;
+ if(v!='all'){const m=40*r;for(const o of near)o.q=o.p,o.p=[...o.p];for(let k=0;k<80;k++)for(let i=0;i<near.length;i++)for(let j=0;j<i;j++){const a=near[i].p,c=near[j].p,X=a[0]-c[0]||.01,Y=a[1]-c[1],d=Math.hypot(X,Y);if(d<m){const f=(m-d)/d/2;a[0]+=X*f;a[1]+=Y*f;c[0]-=X*f;c[1]-=Y*f}}
+  g+=near.filter(o=>Math.hypot(o.p[0]-o.q[0],o.p[1]-o.q[1])>8*r).map(o=>`<path class="lead" stroke-width="${1.6*r}" d="M${o.q.join(' ')}L${o.p.join(' ')}"/><circle cx="${o.q[0]}" cy="${o.q[1]}" r="${2.6*r}" fill="#5a1a0b"/>`).join('')}
+ const pin=(o,rad)=>`<g class="pin${st.done[o.s.id]?' done':''}${o.i==cur?' on':''}" data-i="${o.i}" role="button" tabindex="0" aria-label="${o.i} ${esc(o.s.zh)}"><circle cx="${o.p[0]}" cy="${o.p[1]}" r="${20*r}" style="fill:transparent;stroke:none"/><circle cx="${o.p[0]}" cy="${o.p[1]}" r="${rad}" stroke-width="${1.6*r}"/><text x="${o.p[0]}" y="${o.p[1]+rad*.38}" font-size="${rad*1.1}">${o.i}</text></g>`;
+ if(v=='all'){const out=near.filter(o=>group(o.s.id)!='nas');g+=out.map(o=>pin(o,11*r)).join('');
+  const a=near.filter(o=>group(o.s.id)=='nas'),on=a.some(o=>o.i==cur);
+  g+=`<g class="pin${on?' on':''}" data-v="nas" role="button" tabindex="0" aria-label="放大纳萨里宫"><circle cx="350" cy="152" r="${30*r}" stroke-width="${2*r}"/><text x="350" y="${152-1*r}" font-size="${13*r}">${a[0].i}–${a.at(-1).i}</text><text x="350" y="${152+13*r}" font-size="${11*r}">纳萨里宫</text></g>`;
+  g+=[['城堡',128,140],['卡洛斯五世宫',330,262],['轩尼洛里菲',672,136]].map(([t,X,Y])=>`<text class="lab" x="${X}" y="${Y}" font-size="${12.5*r}" stroke-width="${3*r}">${t}</text>`).join('');
+ }else{near.sort((a,b)=>(a.i==cur)-(b.i==cur));g+=near.filter(o=>o.i!=cur).map(o=>pin(o,R)).join('');
+  const c=near.find(o=>o.i==cur);if(c)g+=pin(c,R*1.25)+`<text class="lab" x="${x+w/2}" y="${y+h/2-H/2+26*r}" font-size="${17*r}" stroke-width="${3.5*r}">${c.i} ${esc(c.s.zh)}</text>`}
+ $('svg').setAttribute('viewBox',`${x+w/2-W/2} ${y+h/2-H/2} ${W} ${H}`);$('svg').innerHTML=g;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v==v)}
+$('views').innerHTML=Object.entries(V).map(([k,v])=>`<button data-v="${k}">${v[4]}</button>`).join('');
+const row=(s,i)=>`<button class="row${st.done[s.id]?' done':''}${i==cur?' on':''}" data-i="${i}"><i>${i}</i><span>${esc(s.zh)}<br><small>${esc(s.one)}</small></span><small>${mm(s.a.main.dur)}</small></button>`;
+function lists(){let h='<h2>全部站点</h2>';DATA.groups.forEach(g=>{h+=`<h3>${esc(g.t)}</h3>`+g.ids.map(id=>{const i=S.findIndex(s=>s.id==id);return row(S[i],i)}).join('')});$('list').innerHTML=h}
+function show(){const s=S[cur];$('stop').innerHTML=`<div class="pics${s.img.length>1?' two':''}">${s.img.map(p=>`<figure><img src="${esc(p.f)}" alt="${esc(p.zh)}"><figcaption>${esc(p.zh)}</figcaption></figure>`).join('')}</div>
+<h2>${cur}　${esc(s.zh)}</h2><p class="es" lang="es">${esc(s.es)}</p><p class="one">${esc(s.one)}</p>
+<div class="play"><button data-k="main">从头听<small>${mm(s.a.main.dur+s.a.deep.dur)}</small></button><button data-k="deep">只听深入部分<small>${mm(s.a.deep.dur)}</small></button></div>
+<h3>站在这里先看</h3><ul class="look">${s.look.map(l=>`<li><b>${esc(l.t)}</b>${esc(l.d)}</li>`).join('')}</ul>
+<p class="where"><b>怎么找到：</b>${esc(s.where)}${s.min?`　建议停留约 ${s.min} 分钟。`:''}</p>
+${s.legend?`<p class="leg"><b>这是传说：</b>${esc(s.legend)}</p>`:''}
+<h3>文稿，点哪句从哪句播</h3><div class="txt" id="txt"></div>
+${cur<S.length-1?`<button class="next" data-n="1">去下一站：${esc(S[cur+1].zh)}</button>`:''}`;
+$('src').innerHTML=`<details><summary>这一站的来源</summary><ul>${s.facts.map(f=>`<li>${esc(f.claim)}<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.level)}：${esc(f.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a></li>`).join('')}</ul></details><details><summary>照片和地图的作者</summary><ul>${S.flatMap(s=>s.img).map(p=>`<li><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.zh)}</a>：${esc(p.by)}，<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.lic)}</a>，缩小过</li>`).join('')}<li>地图：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></li><li>语音：电脑合成</li></ul></details>${safe()||location.hostname.endsWith('github.io')?'<details><summary>备用：只要声音文件</summary><p>万一网页打不开，用这个。<a href="mp3.zip" download>下载全部声音（按站编号的压缩包）</a>，存进手机，用播放器也能听。</p></details>':''}`;
+text();bar()}
+function text(){$('txt').innerHTML=S[cur].a[kind].cues.map((c,i)=>`<span data-c="${i}">${esc(c[1])}</span>`).join('')}
+function bar(){const s=S[cur];$('ttl').textContent=`${cur} ${s.zh}${kind=='deep'?'，深入讲解':''}　${mm(au.dataset.k==key()?au.currentTime:0)} / ${mm(s.a[kind].dur)}`;$('pp').textContent=!au.paused&&au.dataset.k==key()?'暂停':'播放';$('spd').textContent=rate+' 倍'}
+const key=()=>S[cur].a[kind].f;
+function play(from){const k=key();if(au.dataset.k!=k){au.dataset.k=k;au.src=blobs[k]||k}
+ if(from!=null){const go=()=>{au.currentTime=from};au.readyState?go():au.addEventListener('loadedmetadata',go,{once:true})}
+ au.playbackRate=au.defaultPlaybackRate=rate;$('msg').textContent='';
+ au.play().catch(e=>{if(e.name=='AbortError')return;$('msg').textContent=e.name=='NotAllowedError'?'请再点一次播放':'这一段没有加载出来，请检查网络后再点一次'});
+ if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:S[cur].zh,artist:'阿尔罕布拉宫语音导览'})}catch{}
+ ahead()}
+function go(i,p){if(i<0||i>=S.length)return;if(i!=cur)au.pause();cur=i;kind='main';keep();show();lists();draw(group(S[i].id));if(p)play(0)}
+const abs=f=>new URL(f,location.href).href;
+const FA=S.flatMap(s=>[s.a.main.f,s.a.deep.f]),FI=[...new Set(S.flatMap(s=>s.img.map(p=>p.f)))],ALL=[...new Set([...FA,...FI])];
+let box=null,sw=false,nosave=false;const has=new Set();
+// 存进手机：读完整个文件、大小对上了才算下好
+async function get(f){if(has.has(f)&&(blobs[f]||FI.includes(f)))return;let r=box&&await box.match(abs(f));
+ if(!r){r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw 0;const b=await r.blob();if(b.size<1000||DATA.size?.[f]&&b.size!=DATA.size[f])throw 0;const type=/mp3/.test(f)?'audio/mpeg':'image/jpeg';r=new Response(b,{headers:{'content-type':type,'content-length':b.size}});if(box)try{await box.put(abs(f),r.clone())}catch{nosave=true}}
+ if(!FI.includes(f)&&!blobs[f])blobs[f]=URL.createObjectURL(await r.blob());has.add(f)}
+const ahead=()=>{const n=S[cur+1];(async()=>{try{await get(S[cur].a.deep.f);if(n)await get(n.a.main.f)}catch{}state()})()};
+let busy=false;const safe=()=>sw&&box&&!nosave;
+function state(){const n=has.size,T=ALL.length,ok=n>=T;$('dl').className=ok?'ok':'';$('du').style.width=n/T*100+'%';
+ if(ok){$('dt').textContent=safe()?`全部下好了（${T} 个），没有网也能用`:'全部准备好了，这一页不要关';$('dp').textContent=safe()?'出门前开飞行模式，再打开一次试试。':'这个浏览器没能存进手机，关掉或刷新后要重新下载。'}
+ else if(busy){$('dt').textContent=`正在下载 ${n} / ${T}`;$('dp').textContent='请不要锁屏，也不要切到别的 App。断了也没关系，再点一次会接着下。';$('save').textContent='下载中'}
+ else{$('dt').textContent=n?`还差 ${T-n} 个没下好`:'先在酒店的 Wi-Fi 下载好';$('dp').textContent='下载一次，到了现场不用网，点哪里就讲哪里。';$('save').textContent=n?'接着下载':`全部下载到手机（约 ${DATA.mb} MB）`}}
+async function all(){if(busy)return;busy=true;$('save').disabled=true;state();let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}try{await navigator.storage?.persist?.()}catch{}
+ for(let k=0;k<3&&has.size<ALL.length;k++){const Q=ALL.filter(f=>!has.has(f));await Promise.all([1,2,3,4].map(async()=>{for(let f;f=Q.shift();){try{await get(f)}catch{}state()}}))}
+ busy=false;$('save').disabled=false;try{lock?.release()}catch{}state()}
+async function boot(){try{box=await caches.open('alh-files')}catch{}
+ try{if('serviceWorker' in navigator){await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;sw=true}}catch{}
+ if(box){try{const want=new Set(ALL.map(abs));for(const q of await box.keys())if(!want.has(q.url))await box.delete(q)}catch{}
+  for(const f of ALL)try{if(await box.match(abs(f)))await get(f)}catch{}}
+ state()}
+$('tips').innerHTML=`<h3 style="margin-top:0">${esc(DATA.tips.t)}</h3><ul>${DATA.tips.l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-i],[data-v],[data-k],[data-c],[data-n],button');if(!t||t===au)return;const d=t.dataset;
+ if(d.v)draw(d.v);else if(d.i){go(+d.i,1);if(t.classList.contains('row'))scrollTo(0,0)}else if(d.k){kind=d.k;text();play(0)}else if(d.c)play(S[cur].a[kind].cues[d.c][0]);else if(d.n){go(cur+1,1);scrollTo(0,0)}
+ else if(t.id=='pp'){au.dataset.k==key()&&!au.paused?au.pause():play()}else if(t.id=='nxt')go(cur+1,1);else if(t.id=='prev')go(cur-1,1);else if(t.id=='b15')au.currentTime=Math.max(0,au.currentTime-15);
+ else if(t.id=='spd'){rate={1:1.2,1.2:1.5,1.5:.9,.9:1}[rate]||1;au.playbackRate=rate;keep();bar()}else if(t.id=='save')all()});
+$('svg').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('seek').addEventListener('input',e=>{const t=e.target.value/1000*S[cur].a[kind].dur;au.dataset.k==key()?au.currentTime=t:play(t)});
+let last=-1;au.addEventListener('timeupdate',()=>{if(au.dataset.k!=key())return;const c=S[cur].a[kind].cues,t=au.currentTime;let i=c.length-1;while(i>0&&c[i][0]>t+.05)i--;$('seek').value=t/S[cur].a[kind].dur*1000;bar();const n=$('txt').children;if(!n[i]?.classList.contains('now')){for(const x of n)x.classList.remove('now');n[i]?.classList.add('now')}});
+for(const x of['play','pause'])au.addEventListener(x,bar);
+au.addEventListener('ended',()=>{if(kind=='main'){st.done[S[cur].id]=1;keep();lists();draw(view)}if(kind=='main'){kind='deep';text();play(0);return}$('msg').textContent='这里全部讲完了，可以去下一站';bar()});
+const ro=new ResizeObserver(()=>draw(view||group(S[cur].id)));
+show();lists();draw(group(S[cur].id));ro.observe($('map'));boot();
+}</script></body></html>
