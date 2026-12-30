@@ -15,8 +15,8 @@ header{background:var(--wall);color:#fff;padding:14px 16px 10px;display:flex;fle
 h1{font-size:25px;line-height:1.2;font-weight:800}
 header p{font-size:15px}
 #map{background:var(--wall);position:relative}
-#map svg{display:block;width:100%;height:min(48vh,440px)}
-.views{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto}
+#map svg{display:block;width:100%;height:min(43vh,440px)}
+.views{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto}
 .views button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;color:#fff;border:1.5px solid #ffffff80;font-size:15px}
 .views button[aria-pressed=true]{background:#fff;color:#7c2a17;font-weight:700}
 .ground{fill:#c4603f}.garden{fill:#4f8a54}.water{fill:#6fd3dd}.ruin{fill:#b3522f}.bld{fill:#e6b79c}.pal{fill:#fff3e6;stroke:#7c2a17;stroke-width:.5}.wall{fill:none;stroke:#fbdcc6;stroke-width:1.6}.way{fill:none;stroke:#dc9474;stroke-width:1.1}.step{fill:none;stroke:#dc9474;stroke-width:2;stroke-dasharray:1.2 1.2}
@@ -70,6 +70,9 @@ details a{color:var(--tile);overflow-wrap:anywhere}details li{margin-bottom:8px;
 #save{min-height:54px;border-radius:12px;background:#fff;color:#0b3d5c;font-weight:800;font-size:18px;border:0;padding:0 14px;width:100%}
 #dl i{display:block;height:8px;border-radius:4px;background:#ffffff40;overflow:hidden}#dl i u{display:block;height:100%;width:0;background:#fff}
 #dl.ok{padding:8px 16px}#dl.ok #save,#dl.ok i{display:none}
+#near{padding:2px 14px 10px;color:#fff;font-size:16px;line-height:1.5}#near:empty{display:none}#near p{margin:0 0 8px}
+#near div{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px 2px}#near button{flex:none;min-height:48px;padding:6px 14px;border-radius:12px;background:#fff;color:#5a1a0b;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}#near small{font-weight:400;font-size:14px;flex:none}
+#gps[aria-pressed=true]{background:#0b5c8a!important;color:#fff!important;border-color:#fff}
 .lead{stroke:#5a1a0b;fill:none}
 #story{position:fixed;inset:0;z-index:5;background:#140a07;color:#fff;display:flex;flex-direction:column}#story[hidden]{display:none}
 #pic{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -88,11 +91,11 @@ details a{color:var(--tile);overflow-wrap:anywhere}details li{margin-bottom:8px;
 @media(max-height:500px){#sub{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:30px 20px 8px;max-width:none;background:linear-gradient(transparent,#140a07e0 45%)}#sub p{display:none}#cap{top:14px;bottom:auto}}
 @media(prefers-reduced-motion:reduce){#pic img.mv{animation:none}#pic img{transition:none}}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="阿宫导览"><meta name="theme-color" content="#a63c22"></head><body>
-<header style="padding-top:calc(14px + env(safe-area-inset-top))"><h1>阿尔罕布拉宫语音导览</h1><p id="hs">点地图上的数字，马上开始讲</p></header>
+<header style="padding-top:calc(14px + env(safe-area-inset-top))"><h1>阿尔罕布拉宫语音导览</h1><p id="hs">点数字就开始讲，点「我在哪」看位置</p></header>
 <div id="story" role="dialog" aria-label="故事画面" hidden><div id="pic"><img id="p0" alt=""><img id="p1" alt=""><button id="x">回地图</button><span id="cap"></span></div><div id="sub"></div></div>
 <section id="dl" role="status"><b id="dt">正在检查手机里存了多少</b><p id="dp"></p><i><u id="du"></u></i><button id="save">全部下载到手机</button></section>
 <div class="app">
-<section id="map" aria-label="地图"><svg id="svg" role="group" aria-label="阿尔罕布拉宫地图"></svg><div class="views" id="views"></div></section>
+<section id="map" aria-label="地图"><div class="views" id="views"></div><div id="near" role="status"></div><svg id="svg" role="group" aria-label="阿尔罕布拉宫地图"></svg></section>
 <main><section class="stop" id="stop"></section><section class="tips" id="tips"></section><section class="list" id="list"></section><div id="src"></div></main>
 </div>
 <div id="bar"><div><div id="ttl"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"><div class="ctl"><button id="b15">退 15 秒</button><button id="prev">上一站</button><button id="pp">播放</button><button id="nxt">下一站</button><button id="spd">1 倍</button></div><div id="msg" role="status"></div></div></div>
@@ -120,9 +123,22 @@ function draw(v){view=v;const [x,y,w,h]=V[v],b=$('svg').getBoundingClientRect(),
   g+=[['城堡',128,140],['卡洛斯五世宫',330,262],['轩尼洛里菲',672,136]].map(([t,X,Y])=>`<text class="lab" x="${X}" y="${Y}" font-size="${12.5*r}" stroke-width="${3*r}">${t}</text>`).join('');
  }else{near.sort((a,b)=>(a.i==cur)-(b.i==cur));g+=near.filter(o=>o.i!=cur).map(o=>pin(o,R)).join('');
   const c=near.find(o=>o.i==cur);if(c)g+=pin(c,R*1.25)+`<text class="lab" x="${x+w/2}" y="${y+h/2-H/2+26*r}" font-size="${17*r}" stroke-width="${3.5*r}">${c.i} ${esc(c.s.zh)}</text>`}
- $('svg').setAttribute('viewBox',`${x+w/2-W/2} ${y+h/2-H/2} ${W} ${H}`);$('svg').innerHTML=g;
- for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v==v)}
-$('views').innerHTML=Object.entries(V).map(([k,v])=>`<button data-v="${k}">${v[4]}</button>`).join('');
+ g+=dot(r);$('svg').setAttribute('viewBox',`${x+w/2-W/2} ${y+h/2-H/2} ${W} ${H}`);$('svg').innerHTML=g;
+ for(const b of $('views').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v==v)}
+// 定位：手机自己算位置，不上传；没有网也能用
+const GEO=[37.1787,-3.59345,111320*Math.cos(37.1765*Math.PI/180),110990];let me=null,wid=null,follow=true;
+const dirs='东 东南 南 西南 西 西北 北 东北'.split(' '),far=d=>d<950?`${Math.max(10,Math.round(d/10)*10)} 米`:`${(d/1000).toFixed(1)} 公里`;
+const dot=r=>me?`<g pointer-events="none"><circle cx="${me.x}" cy="${me.y}" r="${Math.min(me.a,150)}" fill="#2f8fff" fill-opacity=".2"/><circle cx="${me.x}" cy="${me.y}" r="${9*r}" fill="#1a73e8" stroke="#fff" stroke-width="${3*r}"/></g>`:'';
+function near(){if(!me)return;const L=S.map((s,i)=>({s,i,p:MAP.pins[s.id]})).filter(o=>o.p).map(o=>({...o,d:Math.hypot(o.p[0]-me.x,o.p[1]-me.y)})).sort((a,b)=>a.d-b.d),n=L[0];
+ const to=dirs[(Math.round(Math.atan2(n.p[1]-me.y,n.p[0]-me.x)/(Math.PI/4))+8)%8],err=`定位误差约 ${Math.round(me.a)} 米`;
+ const T=n.d>1200?`你现在离阿尔罕布拉宫直线约 ${far(n.d)}，在宫的外面。`:n.d<=Math.max(30,Math.min(me.a,60))?`你在「${n.s.zh}」附近。${err}。`:`离你最近的是「${n.s.zh}」，往${to}直线约 ${far(n.d)}。${err}。`;
+ $('near').innerHTML=`<p>${esc(T)}</p>`+(n.d>1200?'':`<div>${L.filter((o,k)=>!k||k<3&&o.d<n.d+60).map(o=>`<button data-i="${o.i}"><span>${o.i}　${esc(o.s.zh)}</span><small>${far(o.d)}</small></button>`).join('')}</div>`);return n}
+function gps(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=me=null;$('gps').setAttribute('aria-pressed',false);$('near').innerHTML='';draw(view);return}
+ if(!navigator.geolocation){$('near').innerHTML='<p>这个浏览器不能定位，请用 Safari 或 Chrome 打开。</p>';return}
+ follow=true;$('gps').setAttribute('aria-pressed',true);$('near').innerHTML='<p>正在找你的位置。没有网时可能要等一分钟，站在露天的地方更快。</p>';
+ wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;me={x:(c.longitude-GEO[1])*GEO[2],y:(GEO[0]-c.latitude)*GEO[3],a:c.accuracy||30};const n=near();const q=V[group(n.s.id)];draw(!follow?view:me.x>q[0]&&me.x<q[0]+q[2]&&me.y>q[1]&&me.y<q[1]+q[3]?group(n.s.id):'all')},
+  e=>{if(e.code==1){navigator.geolocation.clearWatch(wid);wid=me=null;$('gps').setAttribute('aria-pressed',false);$('near').innerHTML='<p>手机没有允许定位。苹果手机：设置，隐私与安全性，定位服务，打开后选「Safari 网站」，改成「使用 App 期间」。安卓手机：点网址左边的图标，权限，允许位置。改完回来再点一次「我在哪」。</p>'}else if(!me)$('near').innerHTML='<p>还没收到定位信号。走到露天的地方等一会儿，会自动出来。</p>'},{enableHighAccuracy:true,maximumAge:5000,timeout:60000})}
+$('views').innerHTML='<button id="gps" aria-pressed="false">我在哪</button>'+Object.entries(V).map(([k,v])=>`<button data-v="${k}">${v[4]}</button>`).join('');
 const row=(s,i)=>`<button class="row${st.done[s.id]?' done':''}${i==cur?' on':''}" data-i="${i}"><i>${i}</i><span>${esc(s.zh)}<br><small>${esc(s.one)}</small></span><small>${mm(s.a.dur)}</small></button>`;
 function lists(){let h='<h2>全部站点</h2>';DATA.groups.forEach(g=>{h+=`<h3>${esc(g.t)}</h3>`+g.ids.map(id=>{const i=S.findIndex(s=>s.id==id);return row(S[i],i)}).join('')});$('list').innerHTML=h}
 function show(){const s=S[cur];$('stop').innerHTML=`<div class="pics${s.img.length>1?' two':''}">${s.img.map(p=>`<figure><img src="${esc(p.f)}" alt="${esc(p.zh)}"><figcaption>${esc(p.zh)}</figcaption></figure>`).join('')}</div>
@@ -133,7 +149,7 @@ function show(){const s=S[cur];$('stop').innerHTML=`<div class="pics${s.img.leng
 ${s.legend?`<p class="leg"><b>这是传说：</b>${esc(s.legend)}</p>`:''}
 <h3>文稿，点哪句从哪句播</h3><div class="txt" id="txt"></div>
 ${cur<S.length-1?`<button class="next" data-n="1">去下一站：${esc(S[cur+1].zh)}</button>`:''}`;
-$('src').innerHTML=`<details><summary>这一站的来源</summary><ul>${s.facts.map(f=>`<li>${esc(f.claim)}<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.level)}：${esc(f.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a></li>`).join('')}</ul></details><details><summary>照片、画和地图的作者</summary><ul>${DATA.credits.map(p=>`<li><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.zh)}</a>：${esc(p.by)}，<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.lic)}</a>，缩小、裁切过</li>`).join('')}<li>地图：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></li><li>语音：电脑合成</li></ul></details>${safe()||location.hostname.endsWith('github.io')?'<details><summary>备用：只要声音文件</summary><p>万一网页打不开，用这个。<a href="mp3.zip" download>下载全部声音（按站编号的压缩包）</a>，存进手机，用播放器也能听。</p></details>':''}`;
+$('src').innerHTML=`<details><summary>这一站的来源</summary><ul>${s.facts.map(f=>`<li>${esc(f.claim)}<br><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.level)}：${esc(f.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a></li>`).join('')}</ul></details><details><summary>照片、画和地图的作者</summary><ul>${DATA.credits.map(p=>`<li><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.zh)}</a>：${esc(p.by)}，<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.lic)}</a>，缩小、裁切过</li>`).join('')}<li>地图：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></li><li>语音：电脑合成</li><li>定位：只在你的手机里算，不会传出去</li></ul></details>${safe()||location.hostname.endsWith('github.io')?'<details><summary>备用：只要声音文件</summary><p>万一网页打不开，用这个。<a href="mp3.zip" download>下载全部声音（按站编号的压缩包）</a>，存进手机，用播放器也能听。</p></details>':''}`;
 text();bar()}
 function text(){$('txt').innerHTML=S[cur].a.cues.map((c,i)=>`<span data-c="${i}">${esc(c[1])}</span>`).join('')}
 function bar(){const s=S[cur];$('ttl').textContent=`${cur} ${s.zh}　${mm(au.dataset.k==key()?au.currentTime:0)} / ${mm(s.a.dur)}`;$('pp').textContent=!au.paused&&au.dataset.k==key()?'暂停':'播放';$('spd').textContent=rate+' 倍'}
@@ -165,8 +181,8 @@ async function get(f){if(has.has(f)&&(blobs[f]||FI.includes(f)))return;let r=box
 const ahead=()=>{const n=S[cur+1];(async()=>{try{await get(S[cur].a.f);if(n)await get(n.a.f)}catch{}state()})()};
 let busy=false;const safe=()=>sw&&box&&!nosave;
 function state(){const n=has.size,T=ALL.length,ok=n>=T;$('dl').className=ok?'ok':'';$('du').style.width=n/T*100+'%';
- if(ok){$('dt').textContent=safe()?`全部下好了（${T} 个），没有网也能用`:'全部准备好了，这一页不要关';$('dp').textContent=safe()?'出门前开飞行模式，再打开一次试试。':'这个浏览器没能存进手机，关掉或刷新后要重新下载。'}
- else if(busy){$('dt').textContent=`正在下载 ${n} / ${T}`;$('dp').textContent='请不要锁屏，也不要切到别的 App。断了也没关系，再点一次会接着下。';$('save').textContent='下载中'}
+ if(ok){$('dt').textContent=safe()?`全部下好了（${T} 个），没有网也能用`:'全部准备好了，这一页不要关';$('dp').hidden=safe();$('dp').textContent=safe()?'出门前开飞行模式，再打开一次试试。':'这个浏览器没能存进手机，关掉或刷新后要重新下载。'}
+ else if($('dp').hidden=false,busy){$('dt').textContent=`正在下载 ${n} / ${T}`;$('dp').textContent='请不要锁屏，也不要切到别的 App。断了也没关系，再点一次会接着下。';$('save').textContent='下载中'}
  else{$('dt').textContent=n?`还差 ${T-n} 个没下好`:'先在酒店的 Wi-Fi 下载好';$('dp').textContent='下载一次，到了现场不用网，点哪里就讲哪里。';$('save').textContent=n?'接着下载':`全部下载到手机（约 ${DATA.mb} MB）`}}
 async function all(){if(busy)return;busy=true;$('save').disabled=true;state();let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}try{await navigator.storage?.persist?.()}catch{}
  for(let k=0;k<3&&has.size<ALL.length;k++){const Q=ALL.filter(f=>!has.has(f));await Promise.all([1,2,3,4].map(async()=>{for(let f;f=Q.shift();){try{await get(f)}catch{}state()}}))}
@@ -178,9 +194,9 @@ async function boot(){try{box=await caches.open('alh-files')}catch{}
  state()}
 $('tips').innerHTML=`<h3 style="margin-top:0">${esc(DATA.tips.t)}</h3><ul>${DATA.tips.l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-i],[data-v],[data-k],[data-c],[data-n],#ttl,button');if(!t||t===au)return;const d=t.dataset;
- if(d.v){$('story').hidden=true;document.body.style.overflow='';draw(d.v)}else if(d.i){go(+d.i,1);if(t.classList.contains('row'))scrollTo(0,0)}else if(d.k){play(0);film()}else if(d.x){}else if(d.c)play(S[cur].a.cues[d.c][0]);else if(d.n){go(cur+1,1);scrollTo(0,0)}
+ if(d.v){$('story').hidden=true;document.body.style.overflow='';follow=false;draw(d.v)}else if(d.i){go(+d.i,1);if(t.classList.contains('row'))scrollTo(0,0)}else if(d.k){play(0);film()}else if(d.x){}else if(d.c)play(S[cur].a.cues[d.c][0]);else if(d.n){go(cur+1,1);scrollTo(0,0)}
  else if(t.id=='pp'){au.dataset.k==key()&&!au.paused?au.pause():play()}else if(t.id=='x'){$('story').hidden=true;document.body.style.overflow=''}else if(t.id=='nxt')go(cur+1,1);else if(t.id=='prev')go(cur-1,1);else if(t.id=='b15')au.currentTime=Math.max(0,au.currentTime-15);
- else if(t.id=='spd'){rate={1:1.2,1.2:1.5,1.5:.9,.9:1}[rate]||1;au.playbackRate=rate;keep();bar()}else if(t.id=='ttl')film();else if(t.id=='save')all()});
+ else if(t.id=='spd'){rate={1:1.2,1.2:1.5,1.5:.9,.9:1}[rate]||1;au.playbackRate=rate;keep();bar()}else if(t.id=='ttl')film();else if(t.id=='gps')gps();else if(t.id=='save')all()});
 $('svg').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('seek').addEventListener('input',e=>{const t=e.target.value/1000*S[cur].a.dur;au.dataset.k==key()?au.currentTime=t:play(t)});
 let last=-1;au.addEventListener('timeupdate',()=>{if(au.dataset.k!=key())return;const c=S[cur].a.cues,t=au.currentTime;let i=c.length-1;while(i>0&&c[i][0]>t+.05)i--;$('seek').value=t/S[cur].a.dur*1000;bar();frame();const n=$('txt').children;if(!n[i]?.classList.contains('now')){for(const x of n)x.classList.remove('now');n[i]?.classList.add('now')}});
